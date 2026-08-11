@@ -1,0 +1,9 @@
+# Haxe build targets — one IR, multiple emit backends.
+#   haxe build.hxml            → Neko (fast local demo)
+#   haxe build-js.hxml         → JS (browser)
+#   haxe build-native.hxml     → hxcpp (cross-platform native)
+
+-cp src
+-main MathTool
+-neko build/MathTool.n
+-D no-compilation

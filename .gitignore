@@ -1,0 +1,16 @@
+# Environment & Cache
+.DS_Store
+.pytest_cache/
+__pycache__/
+*.pyc
+
+# Lean 4 Lake Build Artifacts
+.lake/
+lean4-core/.lake/
+
+# Dependencies
+node_modules/
+
+# Python Virtual Environments
+.venv/
+venv/

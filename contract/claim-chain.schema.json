@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://final-attempt-math/claim-chain.schema.json",
+  "title": "ClaimChain",
+  "description": "The integration seam. A verified-math solution is a chain of claims; prose is annotation, claims are evidence, badges are the brand. Mirrored 1:1 by lean4-core/MathTool/Claim.lean and host/verifier.py.",
+
+  "definitions": {
+    "relation": {
+      "type": "string",
+      "enum": ["eq", "leq", "lt", "equiv", "approx", "implies"],
+      "description": "The relation asserted between lhs and rhs."
+    },
+    "badge": {
+      "type": "string",
+      "enum": ["lean_certified", "cas_verified", "refused"],
+      "description": "lean_certified = discharged by Lean4/Mathlib. cas_verified = confirmed by SymPy. refused = honestly declined (out of scope)."
+    },
+    "expr": {
+      "type": "object",
+      "required": ["latex", "canonical"],
+      "properties": {
+        "latex":   { "type": "string", "description": "Presentation form for rendering." },
+        "canonical": { "type": "string", "description": "Normalised, machine-checkable form. ALL verification operates on this only — latex is never load-bearing." }
+      },
+      "additionalProperties": false
+    },
+    "claim": {
+      "type": "object",
+      "required": ["lhs", "rhs", "relation"],
+      "properties": {
+        "id":       { "type": "string" },
+        "lhs":      { "$ref": "#/definitions/expr" },
+        "rhs":      { "$ref": "#/definitions/expr" },
+        "relation": { "$ref": "#/definitions/relation" },
+        "reason":   { "type": "string", "description": "Tactic / rule that discharged the claim (e.g. `ring`, `norm_num`, `derivative_rule`)." }
+      },
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "required": ["index", "claim"],
+      "properties": {
+        "index":  { "type": "integer", "minimum": 0 },
+        "claim":  { "$ref": "#/definitions/claim" },
+        "text":   { "type": "string", "description": "Human explanation. Annotation only — a step is valid iff its claim is verified." },
+        "tools":  { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    }
+  },
+
+  "type": "object",
+  "required": ["problem", "steps", "badge"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "problem": {
+      "type": "object",
+      "required": ["input", "domain"],
+      "properties": {
+        "input":   { "type": "string", "description": "Raw user input (LaTeX or text)." },
+        "domain":  { "type": "string", "enum": ["algebra", "calculus", "linear_algebra", "real_analysis", "arithmetic"] },
+        "goal":    { "type": "string", "enum": ["solve", "simplify", "differentiate", "integrate", "prove"] }
+      },
+      "additionalProperties": false
+    },
+    "steps": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/step" },
+      "description": "The verified step chain. RENDER GATE: a step may only render if its claim.cas_passed or claim.lean_passed is true."
+    },
+    "answer": { "$ref": "#/definitions/expr" },
+    "badge": { "$ref": "#/definitions/badge" },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "lean_ms":  { "type": "number", "description": "Time Lean took to certify, ms." },
+        "cas_ms":   { "type": "number" },
+        "attempts": { "type": "integer" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

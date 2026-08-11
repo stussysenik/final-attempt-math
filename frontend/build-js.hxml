@@ -1,0 +1,5 @@
+# Browser target — JS/WebGL2 emit.
+-cp src
+-main MathTool
+-js build/MathTool.js
+-D js-es=6
